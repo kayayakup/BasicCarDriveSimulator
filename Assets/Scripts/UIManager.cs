@@ -68,31 +68,31 @@ public class UIManager : MonoBehaviour
 
     private void CreateHUD()
     {
-        // Ana score text
+        // Ana score text - size 38'den 76'ya çıkarıldı
         _scoreText = MakeText("ScoreText", _canvas.transform,
-            font: GetFont(), size: 38, color: Color.white, text: "Score: 0",
+            font: GetFont(), size: 76, color: Color.white, text: "Score: 0",
             anchorMin: new Vector2(0, 1), anchorMax: new Vector2(0, 1),
             pivot: new Vector2(0, 1),
-            pos: new Vector2(16, -12), sizeDelta: new Vector2(300, 50));
+            pos: new Vector2(16, -75), sizeDelta: new Vector2(600, 100)); // sizeDelta da iki katına çıkarıldı
 
-        // Shadow artık CHILD
+        // Shadow da aynı boyutta olmalı - size 38'den 76'ya çıkarıldı
         var shadow = MakeText("Shadow", _scoreText.transform,
-            font: GetFont(), size: 38,
+            font: GetFont(), size: 76,
             color: new Color(0, 0, 0, 0.5f), text: "Score: 0",
             anchorMin: Vector2.zero, anchorMax: Vector2.one,
             pivot: new Vector2(0, 1),
-            pos: new Vector2(2, -2), sizeDelta: Vector2.zero);
+            pos: new Vector2(4, -4), sizeDelta: Vector2.zero); // Gölge offseti de iki katına çıkarıldı
 
         shadow.alignment = _scoreText.alignment;
         shadow.transform.SetAsFirstSibling();
 
-        // Speed label
+        // Speed label - size 30'dan 60'a çıkarıldı
         _speedText = MakeText("SpeedText", _canvas.transform,
-            font: GetFont(), size: 30,
+            font: GetFont(), size: 60,
             color: new Color(0.9f, 0.9f, 0.5f), text: "",
             anchorMin: new Vector2(1, 1), anchorMax: new Vector2(1, 1),
             pivot: new Vector2(1, 1),
-            pos: new Vector2(-16, -12), sizeDelta: new Vector2(260, 50));
+            pos: new Vector2(-16, -75), sizeDelta: new Vector2(520, 100)); // sizeDelta da iki katına çıkarıldı
 
         _speedText.alignment = TextAnchor.UpperRight;
     }

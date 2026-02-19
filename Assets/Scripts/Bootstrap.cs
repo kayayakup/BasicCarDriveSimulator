@@ -21,7 +21,7 @@ public class Bootstrap : MonoBehaviour
 {
     [Header("Camera")]
     [Tooltip("Orthographic half-height of the gameplay view.")]
-    [SerializeField] private float _cameraSize = 5f;
+    [SerializeField] private float _cameraSize = 7.5f;
 
     [Header("Game Settings")]
     [Tooltip("Road lanes (minimum 2, recommended 3-5).")]

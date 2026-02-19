@@ -13,7 +13,7 @@ public class RoadScroller : MonoBehaviour
     private const float TILE_WORLD_WIDTH = 12f;   // wider than road — shows grass edges
     private const int TEX_W = 512;
     private const int TEX_H = 256;
-    private const int NUM_TILES = 4;     // enough to always cover the screen
+    private const int NUM_TILES = 6;     // enough to always cover the screen
     private const float ROAD_FRACTION = 0.50f; // fraction of tile that is tarmac
 
     // ── Runtime state ─────────────────────────────────────────────────────

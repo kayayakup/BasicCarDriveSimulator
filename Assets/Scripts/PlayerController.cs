@@ -36,6 +36,16 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer _sr;
 
     // ─────────────────────────────────────────────────────────────────────
+    private Camera _mainCamera;
+    public Vector2 _fingerOffset;
+    private bool _dragActive;
+    // ─────────────────────────────────────────────────────────────────────
+    private void Start()
+    {
+        _mainCamera = Camera.main;
+
+    }
+
     public void Initialize(LaneSystem lanes, float camHalfH)
     {
         _lanes      = lanes;
@@ -100,22 +110,45 @@ public class PlayerController : MonoBehaviour
             GameManager.Instance == null ||
             GameManager.Instance.State != GameManager.GameState.Playing) return;
 
-        Vector2 input = GetInput();
-        Vector2 next  = _rb.position + input * (MOVE_SPEED * Time.fixedDeltaTime);
+        Vector2 inputTarget = GetInputTarget();
 
-        next.x = Mathf.Clamp(next.x, -_roadHalfW, _roadHalfW);
-        next.y = Mathf.Clamp(next.y, _minY, _maxY);
+        if (_dragActive)
+        {
+            Vector2 next = Vector2.MoveTowards(
+                _rb.position,
+                inputTarget,
+                MOVE_SPEED * Time.fixedDeltaTime
+            );
 
-        _rb.MovePosition(next);
+            next.x = Mathf.Clamp(next.x, -_roadHalfW, _roadHalfW);
+            next.y = Mathf.Clamp(next.y, _minY, _maxY);
+
+            _rb.MovePosition(next);
+        }
     }
 
-    private static Vector2 GetInput()
+
+    private Vector2 GetInputTarget()
     {
-        float h = Input.GetAxisRaw("Horizontal");
-        float v = Input.GetAxisRaw("Vertical");
-        Vector2 dir = new Vector2(h, v);
-        return dir.sqrMagnitude > 1f ? dir.normalized : dir;
+        if (Input.GetMouseButtonDown(0))
+        {
+            Vector2 worldPos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            _fingerOffset = _rb.position - worldPos;
+            _dragActive = true;
+        }
+
+        if (Input.GetMouseButtonUp(0))
+            _dragActive = false;
+
+        if (_dragActive)
+        {
+            Vector2 worldPos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            return worldPos + _fingerOffset;
+        }
+
+        return _rb.position;
     }
+
 
     // ─────────────────────────────────────────────────────────────────────
     // Collision — traffic cars have BoxCollider2D set as trigger

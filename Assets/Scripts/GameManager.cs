@@ -45,7 +45,7 @@ public class GameManager : MonoBehaviour
     // ── Config ─────────────────────────────────────────────────────────────
     private const int   LANE_COUNT    = 3;
     private const float ROAD_WIDTH    = 6f;   // drivable road in world units
-    private const float CAM_HALF_H    = 5f;   // camera orthographic size
+    private const float CAM_HALF_H    = 7.5f;   // camera orthographic size
 
     // ─────────────────────────────────────────────────────────────────────
     // Bootstrap entry-point
