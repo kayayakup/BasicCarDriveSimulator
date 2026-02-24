@@ -14,20 +14,20 @@ public class PlayerController : MonoBehaviour
     // ── Car geometry (world units) ─────────────────────────────────────────
     private const float CAR_HALF_W = 0.70f;
     private const float CAR_HALF_H = 1.30f;
-    private const int   TEX_W      = 44;
-    private const int   TEX_H      = 80;
+    private const int TEX_W = 44;
+    private const int TEX_H = 80;
 
     // ── Movement ──────────────────────────────────────────────────────────
-    private const float MOVE_SPEED   = 6f;   // units/sec
+    private const float MOVE_SPEED = 26f;   // units/sec
 
     // ── References ────────────────────────────────────────────────────────
     private Rigidbody2D _rb;
-    private LaneSystem  _lanes;
+    private LaneSystem _lanes;
 
     // ── Spawn / boundary ──────────────────────────────────────────────────
     private Vector2 _spawnPosition;
-    private float   _minY, _maxY;    // vertical travel limits
-    private float   _roadHalfW;
+    private float _minY, _maxY;    // vertical travel limits
+    private float _roadHalfW;
 
     // ── State ─────────────────────────────────────────────────────────────
     private bool _controlEnabled;
@@ -40,19 +40,23 @@ public class PlayerController : MonoBehaviour
     public Vector2 _fingerOffset;
     private bool _dragActive;
     // ─────────────────────────────────────────────────────────────────────
+    public AudioSource _audioSource;
+    public AudioClip _audioClip;
+    // ─────────────────────────────────────────────────────────────────────
     private void Start()
     {
         _mainCamera = Camera.main;
-
+        _audioSource = GameObject.Find("Audio").GetComponent<AudioSource>();
+        _audioClip = Resources.Load<AudioClip>("Audio/CarCrash");
     }
 
     public void Initialize(LaneSystem lanes, float camHalfH)
     {
-        _lanes      = lanes;
-        _roadHalfW  = lanes.RoadHalfWidth - CAR_HALF_W;
+        _lanes = lanes;
+        _roadHalfW = lanes.RoadHalfWidth - CAR_HALF_W;
         _spawnPosition = new Vector2(0f, -camHalfH + 1.5f);
-        _minY       = -camHalfH + CAR_HALF_H + 0.2f;
-        _maxY       = -camHalfH + camHalfH * 0.6f;  // top of player-accessible area
+        _minY = -camHalfH + CAR_HALF_H + 0.2f;
+        _maxY = -camHalfH + camHalfH * 0.6f;  // top of player-accessible area
 
         BuildGameObject();
         ResetPlayer();
@@ -64,8 +68,8 @@ public class PlayerController : MonoBehaviour
         gameObject.layer = LayerMask.NameToLayer("Default");
 
         // Sprite
-        _sr              = gameObject.AddComponent<SpriteRenderer>();
-        _sr.sprite       = TextureFactory.CreateCarSprite(TEX_W, TEX_H,
+        _sr = gameObject.AddComponent<SpriteRenderer>();
+        _sr.sprite = TextureFactory.CreateCarSprite(TEX_W, TEX_H,
                                new Color(0.10f, 0.45f, 0.95f), isPlayer: true);
         _sr.sortingOrder = 3;
 
@@ -78,17 +82,17 @@ public class PlayerController : MonoBehaviour
 
         // Physics — Dynamic so the physics engine reliably fires
         // OnTriggerEnter2D against Kinematic traffic triggers.
-        _rb                        = GetComponent<Rigidbody2D>();
-        _rb.bodyType               = RigidbodyType2D.Dynamic;
-        _rb.gravityScale           = 0f;
-        _rb.freezeRotation         = true;
-        _rb.mass                   = 1f;
+        _rb = GetComponent<Rigidbody2D>();
+        _rb.bodyType = RigidbodyType2D.Dynamic;
+        _rb.gravityScale = 0f;
+        _rb.freezeRotation = true;
+        _rb.mass = 1f;
         _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        _rb.interpolation          = RigidbodyInterpolation2D.Interpolate;
+        _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
         // Collider
-        var col       = gameObject.AddComponent<BoxCollider2D>();
-        col.size      = new Vector2(0.4f, 0.75f);   // size in local space; scaling handles world size
+        var col = gameObject.AddComponent<BoxCollider2D>();
+        col.size = new Vector2(0.4f, 0.75f);   // size in local space; scaling handles world size
         col.isTrigger = false;
     }
 
@@ -97,7 +101,7 @@ public class PlayerController : MonoBehaviour
     {
         transform.position = _spawnPosition;
         if (_rb != null) _rb.velocity = Vector2.zero;
-        _controlEnabled    = true;
+        _controlEnabled = true;
         gameObject.SetActive(true);
     }
 
@@ -155,6 +159,8 @@ public class PlayerController : MonoBehaviour
     // ─────────────────────────────────────────────────────────────────────
     private void OnTriggerEnter2D(Collider2D other)
     {
+        _audioSource.PlayOneShot(_audioClip);
+        GoogleAdmobManager.Instance.adCounter++;
         if (!_controlEnabled) return;
 
         if (other.CompareTag("Traffic"))

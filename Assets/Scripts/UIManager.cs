@@ -56,7 +56,7 @@ public class UIManager : MonoBehaviour
         var go    = new GameObject("Canvas");
         _canvas   = go.AddComponent<Canvas>();
         _canvas.renderMode  = RenderMode.ScreenSpaceOverlay;
-        _canvas.sortingOrder = 50;
+        _canvas.sortingOrder = 0;
 
         var scaler                = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode        = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -68,33 +68,34 @@ public class UIManager : MonoBehaviour
 
     private void CreateHUD()
     {
-        // Ana score text - size 38'den 76'ya çıkarıldı
+        // Ana score text - sol üst, banner altı için Y=-150
         _scoreText = MakeText("ScoreText", _canvas.transform,
             font: GetFont(), size: 76, color: Color.white, text: "Score: 0",
             anchorMin: new Vector2(0, 1), anchorMax: new Vector2(0, 1),
             pivot: new Vector2(0, 1),
-            pos: new Vector2(16, -75), sizeDelta: new Vector2(600, 100)); // sizeDelta da iki katına çıkarıldı
+            pos: new Vector2(16, -250), sizeDelta: new Vector2(600, 100));
 
-        // Shadow da aynı boyutta olmalı - size 38'den 76'ya çıkarıldı
+        // Gölge (score text'in child'ı olarak kalır)
         var shadow = MakeText("Shadow", _scoreText.transform,
             font: GetFont(), size: 76,
             color: new Color(0, 0, 0, 0.5f), text: "Score: 0",
             anchorMin: Vector2.zero, anchorMax: Vector2.one,
             pivot: new Vector2(0, 1),
-            pos: new Vector2(4, -4), sizeDelta: Vector2.zero); // Gölge offseti de iki katına çıkarıldı
+            pos: new Vector2(4, -4), sizeDelta: Vector2.zero);
 
         shadow.alignment = _scoreText.alignment;
         shadow.transform.SetAsFirstSibling();
 
-        // Speed label - size 30'dan 60'a çıkarıldı
+        // Speed label - sol üst, score text'in altına
         _speedText = MakeText("SpeedText", _canvas.transform,
-            font: GetFont(), size: 60,
+            font: GetFont(), size: 76,
             color: new Color(0.9f, 0.9f, 0.5f), text: "",
-            anchorMin: new Vector2(1, 1), anchorMax: new Vector2(1, 1),
-            pivot: new Vector2(1, 1),
-            pos: new Vector2(-16, -75), sizeDelta: new Vector2(520, 100)); // sizeDelta da iki katına çıkarıldı
+            anchorMin: new Vector2(0, 1), anchorMax: new Vector2(0, 1),
+            pivot: new Vector2(0, 1),
+            pos: new Vector2(16, -350), sizeDelta: new Vector2(520, 100));
 
-        _speedText.alignment = TextAnchor.UpperRight;
+        // Hizalama sol üst
+        _speedText.alignment = TextAnchor.UpperLeft;
     }
 
 
@@ -141,15 +142,6 @@ public class UIManager : MonoBehaviour
             pos: new Vector2(0, -20), sizeDelta: new Vector2(500, 50));
         _highScoreText.alignment = TextAnchor.MiddleCenter;
         _highScoreText.fontStyle = FontStyle.Bold;
-
-        // Hint text
-        MakeText("HintText", _gameOverPanel.transform,
-            font: GetFont(), size: 22, color: new Color(1, 1, 1, 0.55f),
-            text: "WASD / Arrow Keys to drive",
-            anchorMin: new Vector2(0.5f, 0.5f), anchorMax: new Vector2(0.5f, 0.5f),
-            pivot: new Vector2(0.5f, 0.5f),
-            pos: new Vector2(0, -210), sizeDelta: new Vector2(400, 36))
-            .alignment = TextAnchor.MiddleCenter;
 
         _gameOverPanel.SetActive(false);
     }
@@ -218,7 +210,11 @@ public class UIManager : MonoBehaviour
 
         if (_highScoreText != null)
             _highScoreText.text = $"Best: {highScore:N0}";
-
+        if (GoogleAdmobManager.Instance.adCounter >= 5)
+        {
+            GoogleAdmobManager.Instance.adCounter = 0;
+            GoogleAdmobManager.Instance.DisplayInterstitialAd();
+        }
         if (_gameOverPanel != null)
             _gameOverPanel.SetActive(true);
     }
